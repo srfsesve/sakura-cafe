@@ -107,6 +107,7 @@ h1,h2,h3,.ttl{font-family:Jua,sans-serif;font-weight:400;margin:0}
 #vnbg{position:absolute;inset:0;background:linear-gradient(#ffe3ec,#fbf3f6 60%);opacity:.0}
 #vnimg{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);width:min(380px,1120px);height:min(460px,540px);transition:opacity .25s}
 #vnimg svg{width:100%;height:100%;filter:drop-shadow(0 10px 30px rgba(38,48,94,.25))}
+#vnimg.ill{width:auto;height:600px;bottom:170px}#vnimg.ill img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(0 10px 30px rgba(38,48,94,.25))}
 #vnbox{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:min(860px,1504px);min-height:170px;background:rgba(255,255,255,.97);border:3px solid var(--navy);border-radius:20px;padding:26px 28px 20px;box-shadow:0 8px 0 var(--navy)}
 #vnname{position:absolute;top:-20px;left:22px;background:var(--pink);color:#fff;font-family:Jua;font-size:19px;padding:4px 16px;border-radius:10px;border:3px solid var(--navy)}
 #vnname:empty{display:none}
@@ -3372,7 +3373,7 @@ function step(){
       if(VReplay)VQ=c.r.concat(VQ);else{const gf=VSpeaker==='ren'?Math.max(1,Math.round(c.f*.6)):c.f;S.f[VSpeaker]=clamp(S.f[VSpeaker]+gf,0,100);const r=[];if(c.flag)S.flag[VSpeaker]=1;
       VQ=c.r.concat([{t:`${CH[VSpeaker].short} 우정 +${gf}${r.length?' · '+r.join(', '):''}`}],VQ);}$('#vnchoices').onclick=null;step()};return}
   $('#vnnext').style.display='';
-  if(s.s){$('#vnimg').innerHTML=face(s.s,s.m||'n');$('#vnimg').style.opacity=1;$('#vnname').textContent=CH[s.s].short}
+  if(s.s){const ill=NPCIMG[s.s];$('#vnimg').classList.toggle('ill',!!ill);$('#vnimg').innerHTML=ill?`<img src="${ill}" alt="">`:face(s.s,s.m||'n');$('#vnimg').style.opacity=1;$('#vnname').textContent=CH[s.s].short}
   else{$('#vnname').textContent='';$('#vnimg').style.opacity=.35}
   full=s.t;let i=0;const el=$('#vntext');el.textContent='';
   clearInterval(typing);typing=setInterval(()=>{i+=1;el.textContent=full.slice(0,i);if(i>=full.length){clearInterval(typing);typing=null}},22);
