@@ -1286,7 +1286,7 @@ window.__mkFbApi=function(F,cfg){
   });
 };
 
-(function(){if(window.claude&&typeof window.claude.use==='function')return;let res,gok;const P=new Promise(r=>res=r);
+(function(){if(window.claude&&typeof window.claude.use==='function')return;if(!window.__FBTEST&&!/github\.io$|netlify\.app$|itch\.(io|zone)$|^localhost$|^127\./.test(location.hostname))return;let res,gok;const P=new Promise(r=>res=r);
   window.__fbGate=new Promise(r=>gok=r);
   window.claude={use:n=>P.then(a=>a&&a[n]||null)};
   const ui=(html)=>{let o=document.getElementById('invgate');if(!o){o=document.createElement('div');o.id='invgate';document.body.appendChild(o)}o.innerHTML=html;return o};
