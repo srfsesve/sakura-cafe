@@ -1038,7 +1038,16 @@ img.pxa{image-rendering:pixelated;width:100%;height:auto;display:block}
 .phpic{position:relative;height:430px;overflow:hidden;border-radius:3px;background:radial-gradient(circle at 30% 20%,#fff 0,transparent 45%),linear-gradient(160deg,var(--t1),#fff0f5 60%,var(--t1))}
 .phbok{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.7) 0 6px,transparent 7px) 0 0/60px 60px,radial-gradient(circle,rgba(255,255,255,.45) 0 3px,transparent 4px) 30px 30px/60px 60px}
 .phpet{position:absolute;width:14px;height:12px;background:#ffc2d6;border-radius:70% 0 70% 0;transform:rotate(var(--r));opacity:.9}
-.phnpc,.phme{position:absolute;bottom:-70px;width:300px;height:470px}.phnpc{left:-40px}.phme{right:-40px}.phnpc svg,.phme svg{width:100%;height:100%}
+.phnpc,.phme{position:absolute;bottom:-70px;width:300px;height:470px}
+.phgrp{position:absolute;left:-6%;right:-6%;bottom:-16%;height:109%;display:flex;justify-content:center;align-items:flex-end}
+.phfig{flex:1 1 0;height:100%;min-width:0;margin:0 -4%}.phfig svg{width:100%;height:100%;overflow:visible}
+.pcgrpbtn{margin-top:10px;background:linear-gradient(135deg,#ffd6e5,#ffb3c8)!important;color:#8a2a52!important;font-weight:700}
+.gpwin{padding:22px 26px;text-align:center}.gpwin h3{margin:0 0 4px;color:#c2456f}.gpwin p{margin:0 0 14px;color:#8a6a78;font-size:14px}
+.gpgrid{display:grid;grid-template-columns:repeat(3,110px);gap:10px;justify-content:center}
+.gpc{border:2px solid #f6d0de;background:#fff;border-radius:16px;padding:8px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:#5a3a46}
+.gpc.on{border-color:#ef7fa6;background:#fff0f5;box-shadow:0 0 0 3px #ffd6e5}
+.gpf{width:64px;height:64px;border-radius:50%;overflow:hidden;display:block}.gpf svg,.gpf img{width:100%;height:100%}
+.gpbtns{display:flex;gap:10px;justify-content:center;margin-top:16px}.phnpc{left:-40px}.phme{right:-40px}.phnpc svg,.phme svg{width:100%;height:100%}
 .phst{position:absolute;font-size:44px;filter:drop-shadow(0 3px 0 #fff)}.phst.s1{left:44%;top:18px;animation:igbob 1.4s ease-in-out infinite}.phst.s2{right:18px;top:20px;font-size:30px}.phst.s3{left:20px;top:26px;font-size:34px;color:#f07fa3}
 .phcap{font-family:Jua,sans-serif;font-size:22px;color:#5a3a46;text-align:center;padding:14px 0 18px}
 .phbtns{display:flex;gap:10px;transform:rotate(3deg)}
@@ -3372,37 +3381,72 @@ function openPixel(){
 let VQ=[],VDone=null,VSpeaker=null,typing=null,full='';
 /* ---------- 같이 찍은 사진 컷씬 + 앨범 ---------- */
 const POSES=[{k:'v',n:'브이',st:'✌️'},{k:'heart',n:'손하트',st:'💗'},{k:'cheek',n:'볼 콕',st:'☺️'},{k:'cake',n:'케이크 들고',st:'🍰'}];
-function photoHTML(id,look,cap,pose,small){const [t1,t2]=(typeof id==='string'&&TINT[id])||['#ffd6e5','#f07fa3'];const P=POSES.find(p=>p.k===pose)||POSES[0];
+function photoHTML(id,look,cap,pose,small){const [t1,t2]=(typeof id==='string'&&TINT[id])||(id&&id.group&&TINT[id.group[0]])||['#ffd6e5','#f07fa3'];const P=POSES.find(p=>p.k===pose)||POSES[0];
   return `<div class="polaroid${small?' sm':''}"><div class="phpic" style="--t1:${t1};--t2:${t2}"><span class="phbok"></span>${[...Array(small?5:9)].map((_,i)=>`<i class="phpet" style="left:${(i*37)%95}%;top:${(i*53)%80}%;--r:${i*40}deg"></i>`).join('')}
-    <div class="phnpc">${typeof id==='string'?stand(id,'h'):stand(id.look||{},'h')}</div><div class="phme">${stand(look,'h')}</div>
+    ${id&&id.group?`<div class="phgrp">${id.group.map(g=>`<div class="phfig">${stand(g,'h')}</div>`).join('')}<div class="phfig me">${stand(look,'h')}</div></div>`:`<div class="phnpc">${typeof id==='string'?stand(id,'h'):stand(id.look||{},'h')}</div><div class="phme">${stand(look,'h')}</div>`}
     <span class="phst s1">${P.st}</span><span class="phst s2">✨</span><span class="phst s3">♡</span></div><div class="phcap">${cap}</div></div>`}
 /* ---------- 앨범 (컴퓨터 폴더 화면) ---------- */
 let ALBF='pt';
 function albNorm(){S.album=(S.album||[]).map((p,i)=>({...p,u:p.u||('p'+i+Math.random().toString(36).slice(2,6))}))}
-function openAlbum(folder,sel){if(folder)ALBF=folder;albNorm();const all=S.album||[];const isPt=p=>typeof p.id!=='string';
+function openAlbum(folder,sel){if(folder)ALBF=folder;albNorm();const all=S.album||[];const isPt=p=>typeof p.id!=='string'&&!(p.id&&p.id.group);
   const pt=all.filter(isPt),np=all.filter(p=>!isPt(p));const list=(ALBF==='pt'?pt:np).slice().reverse();
-  const nameOf=p=>p.nm||(isPt(p)?`${p.id.name||'파트너'}와_사진_${pt.indexOf(p)+1}`:`${CH[p.id]?CH[p.id].short:'친구'}_${np.indexOf(p)+1}`);
+  const nameOf=p=>p.nm||(isPt(p)?`${p.id.name||'파트너'}와_사진_${pt.indexOf(p)+1}`:p.id&&p.id.group?`단체사진_${np.indexOf(p)+1}`:`${CH[p.id]?CH[p.id].short:'친구'}_${np.indexOf(p)+1}`);
   const cur=list.find(p=>p.u===sel)||null;
   openModal(`<div class="pcwin"><div class="pctb"><span class="dots"><i></i><i></i><i></i></span><b>📁 사진 앨범 — ${ALBF==='pt'?'파트너와 함께':'NPC 친구들'}</b><button class="pcx" data-mclose aria-label="닫기">✕</button></div>
     <div class="pcbody"><aside class="pcside"><small>즐겨찾기</small>
       <button class="pcf${ALBF==='pt'?' on':''}" data-af="pt"><span>💗</span>파트너와 함께<em>${pt.length}</em></button>
       <button class="pcf${ALBF==='np'?' on':''}" data-af="np"><span>🌸</span>NPC 친구들<em>${np.length}</em></button>
+      <button class="pcf pcgrpbtn" id="pcgroup"><span>📸</span>단체 사진 찍기</button>
       <small style="margin-top:auto">${all.length} / 30장</small></aside>
       <section class="pcmain"><div class="pcpath">내 사진 › ${ALBF==='pt'?'파트너와 함께':'NPC 친구들'}</div>
         <div class="pcgrid">${list.map(p=>`<button class="pcfile${cur===p?' on':''}" data-pu="${p.u}"><div class="pcth">${photoHTML(p.id,S.me.look,'',p.pose,true)}</div><span class="pcnm">${esc(nameOf(p))}.png</span></button>`).join('')||`<p class="pcempty">${ALBF==='pt'?'우리 방에서 「📸 파트너와 사진」을 찍어 보세요!':'NPC와 대화할 때 「같이 사진 찍어요!」를 골라 보세요.'}</p>`}</div></section>
-      ${cur?`<aside class="pcprev">${photoHTML(cur.id,S.me.look,cur.cap,cur.pose,true)}<div class="pcinfo">${isPt(cur)?`<label>파일 이름</label><div class="pcren"><input id="pcname" maxlength="20" value="${esc(nameOf(cur))}"><button class="mini on" id="pcsave">저장</button></div>`:`<b>${esc(nameOf(cur))}.png</b>`}<small>${esc(cur.cap)}</small><button class="mini warn" id="pcdel">사진 삭제</button></div></aside>`:''}
+      ${cur?`<aside class="pcprev">${photoHTML(cur.id,S.me.look,cur.cap,cur.pose,true)}<div class="pcinfo">${isPt(cur)?`<label>파일 이름</label><div class="pcren"><input id="pcname" maxlength="20" value="${esc(nameOf(cur))}"><button class="mini on" id="pcsave">저장</button></div>`:`<b>${esc(nameOf(cur))}.png</b>`}<small>${esc(cur.cap)}</small><button class="mini on" id="pcdl">⬇ 이미지로 저장</button><button class="mini warn" id="pcdel">사진 삭제</button></div></aside>`:''}
     </div></div>`,'wide');
   const M=$('#mbox');M.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>openAlbum(b.dataset.af));
+  $('#pcgroup').onclick=()=>groupPick();
+  if(cur&&$('#pcdl'))$('#pcdl').onclick=async()=>{const b=$('#pcdl');b.disabled=true;b.textContent='만드는 중…';try{await photoDownload(cur,nameOf(cur))}catch(e){console.warn(e);toast('이미지를 만들지 못했어요')}b.disabled=false;b.textContent='⬇ 이미지로 저장'};
   M.querySelectorAll('[data-pu]').forEach(b=>{b.onclick=()=>openAlbum(null,b.dataset.pu)});
   if(cur){const sv=$('#pcsave');if(sv){const go=()=>{const v=$('#pcname').value.trim().slice(0,20);cur.nm=v||'';save();toast('이름을 바꿨어요');openAlbum(null,cur.u)};sv.onclick=go;$('#pcname').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
     $('#pcdel').onclick=()=>{S.album=S.album.filter(p=>p!==cur);save();toast('사진을 지웠어요');openAlbum()}}
 }
-function showPhoto(id,cb){const pose=POSES[Math.floor(Math.random()*POSES.length)].k,cap=`${typeof id==='string'?CH[id].short:esc(id.name)} & ${esc(S.me.name)} · ${Math.floor(S.day/5)+1}주차 ${WD[S.day%5]}요일${typeof id==='string'?'':' · 우리 방'}`;
+function groupPick(){const ids=['hina','sora','kai','yuzu','ren','mizuno'].filter(k=>k==='mizuno'||(S.met&&S.met[k]));let sel=[];
+  const draw=()=>{openModal(`<div class="gpwin"><h3>📸 단체 사진</h3><p>같이 찍을 친구를 골라 주세요 (최대 4명)</p><div class="gpgrid">${ids.map(k=>`<button class="gpc${sel.includes(k)?' on':''}" data-gp="${k}"><span class="gpf">${head(k)}</span><b>${CH[k].short}</b></button>`).join('')}</div><div class="gpbtns"><button class="mbtn alt" data-mclose>취소</button><button class="mbtn" id="gpgo" ${sel.length?'':'disabled'}>찰칵! (${sel.length}명)</button></div></div>`);
+    $('#mbox').querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{const k=b.dataset.gp;sel=sel.includes(k)?sel.filter(x=>x!==k):sel.length<4?sel.concat(k):sel;draw()});
+    $('#gpgo').onclick=()=>{if(!sel.length)return;closeModal();showPhoto(sel.length===1?sel[0]:{group:sel.slice()},()=>openAlbum('np'))}};
+  draw()}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+async function figImg(src){if(typeof src==='string'&&NPCIMG[src])return {img:await loadImg(NPCIMG[src]),k:1.15*({yuzu:1.32,ren:1.3}[src]||1)};
+  const l=typeof src==='string'?null:src;if(l&&l.img){try{return {img:await loadImg(l.img),k:1}}catch(e){}}
+  let svg=stand(src,'h');if(!/xmlns=/.test(svg))svg=svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');svg=svg.replace('<svg ','<svg width="200" height="460" ');
+  const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));try{return {img:await loadImg(u),k:1}}finally{setTimeout(()=>URL.revokeObjectURL(u),2000)}}
+async function photoDownload(p,name){const W=900,PAD=30,PW=W-PAD*2,PH=PW*430/438,H=PAD+PH+150;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const id=p.id,[t1]=(typeof id==='string'&&TINT[id])||(id&&id.group&&TINT[id.group[0]])||['#ffd6e5'];
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  c.save();c.beginPath();c.rect(PAD,PAD,PW,PH);c.clip();
+  let g=c.createLinearGradient(PAD,PAD,PAD+PW,PAD+PH);g.addColorStop(0,t1);g.addColorStop(.6,'#fff0f5');g.addColorStop(1,t1);c.fillStyle=g;c.fillRect(PAD,PAD,PW,PH);
+  g=c.createRadialGradient(PAD+PW*.3,PAD+PH*.2,0,PAD+PW*.3,PAD+PH*.2,PW*.45);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(PAD,PAD,PW,PH);
+  for(let y=0;y<PH;y+=115)for(let x=0;x<PW;x+=115){c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(PAD+x,PAD+y,11,0,7);c.fill();c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.arc(PAD+x+57,PAD+y+57,6,0,7);c.fill()}
+  for(let i=0;i<9;i++){c.save();c.translate(PAD+PW*((i*37)%95)/100,PAD+PH*((i*53)%80)/100);c.rotate(i*40*Math.PI/180);c.fillStyle='#ffc2d6';c.beginPath();c.ellipse(0,0,13,9,0,0,7);c.fill();c.restore()}
+  const figs=id&&id.group?id.group.concat([null]):[id,null];const n=figs.length;
+  const FH=PH*470/430,FW=FH*300/470;
+  for(let i=0;i<n;i++){const f=figs[i];const src=f===null?S.me.look:(typeof f==='string'?f:(f.look||{}));let F;try{F=await figImg(src)}catch(e){continue}
+    const cx=n===2?(i===0?PAD+FW/2-PW*.085:PAD+PW-FW/2+PW*.085):PAD+PW*(.5+(i-(n-1)/2)*(1/(n)*1.05));
+    const bw=n===2?FW:Math.min(FW,PW*1.6/n),bh=bw*470/300,bottom=PAD+PH+bh*70/470;
+    const im=F.img,k=F.k,box=bw*k,bH=bh*k;const s=Math.min(box/im.width,bH/im.height),dw=im.width*s,dh=im.height*s;
+    c.drawImage(im,cx-dw/2,bottom-dh,dw,dh)}
+  const P=POSES.find(q=>q.k===p.pose)||POSES[0];c.font='88px sans-serif';c.textAlign='center';c.textBaseline='top';c.fillText(P.st,PAD+PW*.5,PAD+36);c.font='60px sans-serif';c.fillText('✨',PAD+PW-70,PAD+40);c.fillStyle='#f07fa3';c.font='68px sans-serif';c.fillText('♡',PAD+70,PAD+50);
+  c.restore();
+  c.fillStyle='#5a3a46';c.textAlign='center';c.textBaseline='middle';c.font='42px Jua, sans-serif';c.fillText(p.cap||'',W/2,PAD+PH+75);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=(name||'cafe_sakura')+'.png';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);toast('사진을 이미지 파일로 저장했어요')}
+function showPhoto(id,cb){const pose=POSES[Math.floor(Math.random()*POSES.length)].k,grp=id&&id.group,cap=`${typeof id==='string'?CH[id].short:grp?grp.map(g=>CH[g].short).join('·'):esc(id.name)} & ${esc(S.me.name)} · ${Math.floor(S.day/5)+1}주차 ${WD[S.day%5]}요일${typeof id==='string'?'':grp?' · 단체 사진':' · 우리 방'}`;
   try{sfx('shutter')}catch(e){}
   const o=document.createElement('div');o.className='phshot';o.innerHTML=`<div class="phflash"></div><div class="snapwrap">${photoHTML(id,S.me.look,cap,pose)}<div class="phbtns"><button class="mbtn" id="phsave">앨범에 저장</button><button class="mbtn alt" id="phclose">닫기</button></div></div>`;
   ($('#stage')||document.body).appendChild(o);
   const close=()=>{o.classList.add('out');setTimeout(()=>{o.remove();cb&&cb()},250)};
-  o.querySelector('#phsave').onclick=()=>{S.album=(S.album||[]).concat([{id:typeof id==='string'?id:{look:id.look,name:id.name},day:S.day,pose,cap,u:'p'+Date.now().toString(36)}]).slice(-30);save();qtick('photo');toast('앨범에 저장했어요! 상단 📷 앨범에서 볼 수 있어요');close()};
+  o.querySelector('#phsave').onclick=()=>{S.album=(S.album||[]).concat([{id:typeof id==='string'?id:grp?{group:grp.slice()}:{look:id.look,name:id.name},day:S.day,pose,cap,u:'p'+Date.now().toString(36)}]).slice(-30);save();qtick('photo');toast('앨범에 저장했어요! 상단 📷 앨범에서 볼 수 있어요');close()};
   o.querySelector('#phclose').onclick=close}
 function runScene(id,steps,done){$('#vnimg').innerHTML='';$('#vnimg').style.opacity=0;VQ=steps.slice();VDone=done;VSpeaker=id;$('#vn').classList.add('on');step()}
 function step(){
