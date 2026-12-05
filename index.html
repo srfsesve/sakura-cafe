@@ -3438,7 +3438,10 @@ async function photoDownload(p,name){const W=900,PAD=30,PW=W-PAD*2,PH=PW*430/438
   const P=POSES.find(q=>q.k===p.pose)||POSES[0];c.font='88px sans-serif';c.textAlign='center';c.textBaseline='top';c.fillText(P.st,PAD+PW*.5,PAD+36);c.font='60px sans-serif';c.fillText('✨',PAD+PW-70,PAD+40);c.fillStyle='#f07fa3';c.font='68px sans-serif';c.fillText('♡',PAD+70,PAD+50);
   c.restore();
   c.fillStyle='#5a3a46';c.textAlign='center';c.textBaseline='middle';c.font='42px Jua, sans-serif';c.fillText(p.cap||'',W/2,PAD+PH+75);
-  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  let dl=null;try{dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),1500))]):null}catch(e){}
+  if(dl){try{await dl.save({filename:(name||'cafe_sakura')+'.png',data:blob});toast('사진을 이미지 파일로 저장했어요')}catch(e){if(e&&e.code!=='declined')toast('이 화면에서는 사진을 파일로 저장할 수 없어요')}return}
+  const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=(name||'cafe_sakura')+'.png';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);toast('사진을 이미지 파일로 저장했어요')}
 function showPhoto(id,cb){const pose=POSES[Math.floor(Math.random()*POSES.length)].k,grp=id&&id.group,cap=`${typeof id==='string'?CH[id].short:grp?grp.map(g=>CH[g].short).join('·'):esc(id.name)} & ${esc(S.me.name)} · ${Math.floor(S.day/5)+1}주차 ${WD[S.day%5]}요일${typeof id==='string'?'':grp?' · 단체 사진':' · 우리 방'}`;
