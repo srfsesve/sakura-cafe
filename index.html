@@ -3218,25 +3218,25 @@ function pixURL(me,closed){const look=me.look||{},key=(cleanPix(me.pix)||'D')+lo
   return PIXC[key]=c.toDataURL('image/png')}
 const blinkNow=(seed)=>{const t=Date.now()+seed*1371;const per=2600+(seed%5)*300,x=t%per;return x<170||(seed%2===0&&x>330&&x<480)};
 /* 지도 위 도트 이동 */
-const SPR={};
+const SPR={};const SIDEGAP=30;
 const spot=k=>{const r=REG[k];if(r)return{x:(r[0]+r[2]/2)/10,y:Math.min((r[1]+r[3]-12)/5.4,96)};const p=L(k).p;return{x:p[0],y:Math.min(p[1]+11,90)}};
-function placeSprite(id,me,loc,label,mine){
+function placeSprite(id,me,loc,label,mine,dx=0){
   const lay=$('#sprites');if(!lay)return;let o=SPR[id];
   if(!o){const el=document.createElement('div');el.className='spr'+(mine?' mine':'');el.innerHTML='<img alt=""><span></span>';lay.appendChild(el);o=SPR[id]={el,loc:null}}
   o.me=me;o.cl=false;if(!cleanPix(me.pix)){o.el.hidden=true;o.loc=null;return}o.el.querySelector('img').src=pixURL(me);o.el.querySelector('span').textContent=label;
   if(!loc){o.el.hidden=true;o.loc=null;return}o.el.hidden=false;
-  const b=spot(loc);
+  const b=spot(loc);o.el.style.marginLeft=dx+'px';
   if(o.loc&&o.loc!==loc&&LOC[o.loc]){const a=spot(o.loc),fy=86,dist=Math.abs(a.y-fy)+Math.abs(a.x-b.x)+Math.abs(fy-b.y);
     o.el.classList.remove('flip');o.el.classList.add('walk');
     const kf=[{left:a.x+'%',top:a.y+'%'},{left:a.x+'%',top:fy+'%'},{left:b.x+'%',top:fy+'%'},{left:b.x+'%',top:b.y+'%'}];
     try{if(o.anim)o.anim.cancel();o.anim=o.el.animate(kf,{duration:Math.max(1800,dist*55),easing:'linear'});o.anim.onfinish=()=>o.el.classList.remove('walk')}catch(e){o.el.classList.remove('walk')}}
-  o.el.style.left=b.x+'%';o.el.style.top=b.y+'%';o.loc=loc;
+  o.el.style.left=b.x+'%';o.el.style.top=b.y+'%';o.loc=loc;o.dx=dx;
 }
 setInterval(()=>{for(const id in SPR){const o=SPR[id];if(!o.me||o.el.hidden||!canBlink(o.me))continue;const cl=blinkNow(id==='me'?1:2);if(cl!==o.cl){o.cl=cl;o.el.querySelector('img').src=pixURL(o.me,cl)}}},70);
 function renderSprites(){if(!S||!$('#sprites'))return;
-  placeSprite('me',S.me,S.sel,S.me.name,true);
-  const om=onlineMap(),p=ptP();
-  if(p&&(PARTNER in om)&&om[PARTNER])placeSprite('pt',p,om[PARTNER],p.name,false);else if(SPR.pt){SPR.pt.el.hidden=true;SPR.pt.loc=null}
+  const om=onlineMap(),p=ptP(),pl=p&&(PARTNER in om)&&om[PARTNER]&&cleanPix(p.pix)?om[PARTNER]:null,tog=pl&&pl===S.sel&&cleanPix(S.me.pix),G=SIDEGAP;
+  placeSprite('me',S.me,S.sel,S.me.name,true,tog?-G:0);
+  if(pl)placeSprite('pt',p,pl,p.name,false,tog?G:0);else if(SPR.pt){SPR.pt.el.hidden=true;SPR.pt.loc=null}
 }
 /* 도트 에디터 */
 function openPixel(){
